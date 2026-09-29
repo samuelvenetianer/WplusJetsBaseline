@@ -13,7 +13,7 @@
 !    a) Job control parameters:
 !       .......................
 
-Main:numberOfEvents = 100          ! number of events to generate
+Main:numberOfEvents = 10       ! number of events to generate
 Main:timesAllowErrors = 500            ! how many aborts before run stops
 Random:setSeed = on                    ! off => Use default seed only once at the beginning; on => re-initialize on each Pythia::init call
 Random:seed = 781874711                ! used only if setSeed = on; use the time as a seed when set to 0
@@ -29,9 +29,9 @@ Init:showChangedParticleData = off      ! list changed particle data
 Init:showAllParticleData = off          ! list all particle data
 
 Next:numberCount = 100                  ! print message every n events
-Next:numberShowInfo = 0                 ! print event information n times
-Next:numberShowProcess = 0              ! print process record n times
-Next:numberShowEvent = 0                ! print event record n times
+Next:numberShowInfo = 10                 ! print event information n times
+Next:numberShowProcess = 10              ! print process record n times
+Next:numberShowEvent = 10                ! print event record n times
 Next:numberShowLHA = 0                  ! print LHA information n times
 Stat:showPartonLevel = off              ! additional statistics on MPI
 

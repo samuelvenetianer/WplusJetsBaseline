@@ -25,6 +25,8 @@
 
 #include "MyPythia8Simul.h"
 
+//force recompile
+
 
 using namespace Pythia8;
 
@@ -386,6 +388,15 @@ void MyAnalysis::init()
   tree->Branch("bpartonjet_phi",&bpartonjet_phi);
   tree->Branch("bpartonjet_E",&bpartonjet_E);
 
+  tree->Branch("plus_bump_px", &plus_bump_px);
+  tree->Branch("plus_bump_py", &plus_bump_py);
+  tree->Branch("plus_bump_pz", &plus_bump_pz);
+
+  tree->Branch("minus_bump_px", &minus_bump_px);
+  tree->Branch("minus_bump_py", &minus_bump_py);
+  tree->Branch("minus_bump_pz", &minus_bump_pz);
+
+
   if(BareKtSplittingScales)
     {
       tree->Branch("BarekTSplittingScale1_R04",&BarekTSplittingScale1_R04);
@@ -537,6 +548,8 @@ void MyAnalysis::analyze(Event& event, Event& partonevent, std::vector<double> E
     p_AntiTau_Coll = &AntiTau_Coll;                       //SHV 10/15/25
     p_TauDecay_Coll = &TauDecay_Coll;             //SHV 10/15/25
     p_AntiTauDecay_Coll = &AntiTauDecay_Coll;     //SHV 10/15/25
+    p_Corr_Plus = &Corr_Plus;
+    p_Corr_Minus = &Corr_Minus;
     p_TruthBareSmallRJets_Coll = &TruthBareSmallRJets_Coll;
     p_TruthDressSmallRJets_Coll = &TruthDressSmallRJets_Coll;
     p_TruthBornSmallRJets_Coll = &TruthBornSmallRJets_Coll;
@@ -598,7 +611,7 @@ void MyAnalysis::analyze(Event& event, Event& partonevent, std::vector<double> E
       {
         myUtils.Get_BarePromptLepton(event, vecbosindex, p_PromptLeptonBare_Coll, p_LeptonConversion_Coll, p_FSRPhoton_Coll, p_Neutrino_Coll);
         myUtils.Get_BornPromptLepton(event, vecbosindex, p_LeptonBorn_Coll);
-        myUtils.Get_Tau_Info(event, vecbosindex, p_Tau_Coll, p_AntiTau_Coll, p_TauDecay_Coll, p_AntiTauDecay_Coll); //define above and in .h
+        myUtils.Get_Tau_Info(event, vecbosindex, p_Tau_Coll, p_AntiTau_Coll, p_TauDecay_Coll, p_AntiTauDecay_Coll, p_Corr_Plus, p_Corr_Minus); //define above and in .h
       }
 
     if (PromptLeptonBare_Coll.size()!=0) myUtils.Get_DressPromptLepton(PromptLeptonBare_Coll,FSRPhoton_Coll, p_LeptonDress_Coll, p_DressPhoton_Coll);
@@ -1097,6 +1110,40 @@ void MyAnalysis::analyze(Event& event, Event& partonevent, std::vector<double> E
     //Tau Born only, count taus and antitaus separately
     nTauBorn = 0;
     nAntiTauBorn = 0;
+
+    float plus_bump_px_sum = 0;
+    float plus_bump_py_sum = 0;
+    float plus_bump_pz_sum = 0;
+
+    float minus_bump_px_sum = 0;
+    float minus_bump_py_sum = 0;
+    float minus_bump_pz_sum = 0;
+
+    if (p_Corr_Plus->size() !=0){
+      for (int i = 0; i < p_Corr_Plus ->size(); i++){
+        // std::cout << "px: " << Corr_Plus[i].Px() << std::endl;
+
+        plus_bump_px_sum += Corr_Plus[i].Px();
+        plus_bump_py_sum += Corr_Plus[i].Py();
+        plus_bump_pz_sum += Corr_Plus[i].Pz();
+
+        // std::cout << "plus_bump_px_sum: " << plus_bump_px_sum << std::endl;
+      }
+      plus_bump_px.push_back(plus_bump_px_sum);
+      plus_bump_py.push_back(plus_bump_py_sum);
+      plus_bump_pz.push_back(plus_bump_pz_sum);
+    }
+
+    if (p_Corr_Minus->size() !=0){
+      for (int i = 0; i < p_Corr_Minus ->size(); i++){
+        minus_bump_px_sum += Corr_Minus[i].Px();
+        minus_bump_py_sum += Corr_Minus[i].Py();
+        minus_bump_pz_sum += Corr_Minus[i].Pz();
+      }
+      minus_bump_px.push_back(minus_bump_px_sum);
+      minus_bump_py.push_back(minus_bump_py_sum);
+      minus_bump_pz.push_back(minus_bump_pz_sum);
+    }
 
     // std::cout<<"p_Tau_Coll size: "<<p_Tau_Coll->size()<<std::endl;
 
@@ -2065,6 +2112,14 @@ void MyAnalysis::analyze(Event& event, Event& partonevent, std::vector<double> E
     promptphoton_phi.clear();
     promptphoton_E.clear();
 
+    plus_bump_px.clear();
+    plus_bump_py.clear();
+    plus_bump_pz.clear();
+
+    minus_bump_px.clear();
+    minus_bump_py.clear();
+    minus_bump_pz.clear();
+
     BarekTSplittingScale1_R04.clear();
     BarekTSplittingScale2_R04.clear();
     BarekTSplittingScale3_R04.clear();
@@ -2102,6 +2157,8 @@ void MyAnalysis::analyze(Event& event, Event& partonevent, std::vector<double> E
     AntiTau_Coll.clear();
     TauDecay_Coll.clear();
     AntiTauDecay_Coll.clear();
+    Corr_Plus.clear();
+    Corr_Minus.clear();
 
 
 

@@ -2019,7 +2019,7 @@ void ANA_utils::Get_BornPromptLepton(Pythia8::Event event, std::vector<int> vecb
 }
 // ============================================================================================================
 
-void ANA_utils::Get_Tau_Info(Pythia8::Event event, std::vector<int> vecboson_index, std::vector<TruthPart>* p_Tau_Coll, std::vector<TruthPart>* p_AntiTau_Coll, std::vector<TruthPart>* p_TauDecay_Coll, std::vector<TruthPart>* p_AntiTauDecay_Coll) {
+void ANA_utils::Get_Tau_Info(Pythia8::Event event, std::vector<int> vecboson_index, std::vector<TruthPart>* p_Tau_Coll, std::vector<TruthPart>* p_AntiTau_Coll, std::vector<TruthPart>* p_TauDecay_Coll, std::vector<TruthPart>* p_AntiTauDecay_Coll, std::vector<TruthPart>* p_Corr_Plus, std::vector<TruthPart>* p_Corr_Minus) {
 
 //MODEL AFTER THIS, CHANGE IDs TO BE TAUS, SAVE TAU INFO
 //UPDATE COMMENTS
@@ -2040,6 +2040,16 @@ void ANA_utils::Get_Tau_Info(Pythia8::Event event, std::vector<int> vecboson_ind
   std::vector<int> tau_children_index; //storing children for tau
   std::vector<int> antitau_children_index; //storing children for antitau
   std::vector<int> vb_children_index_list;
+  std::vector<int> bos_match_status;
+  std::vector<int> zplus_proton_corr_idx;
+  std::vector<int> zminus_proton_corr_idx;
+
+  float beamplus_px_bump = 0;
+  float beamplus_py_bump = 0;
+  float beamplus_pz_bump = 0;
+  float beamminus_px_bump = 0;
+  float beamminus_py_bump = 0;
+  float beamminus_pz_bump = 0;
 
   // Loop over all vector bosons found in the event
   // ..............................................
@@ -2069,42 +2079,74 @@ void ANA_utils::Get_Tau_Info(Pythia8::Event event, std::vector<int> vecboson_ind
       {
         tau_index.push_back(idxDaugther1); //save to tau_index only the indices of daughters who are taus, creatig a vector of indices
         // std::cout << "Daughter 1 is a tau" << std::endl;
+        // Grab status code of boson
+        int bos_stat = event[idxVb].status();
+        // std::cout << "Status code for boson is: " << bos_stat << std::endl;
+        for (int i=0; i < event.size(); i++) {
+          if ((event[i].status() == bos_stat) && (event[i].id() != 23)){
+            bos_match_status.push_back(i);
+            // std::cout << "Particle at index: " << i << " has status code: " << event[i].status() << std::endl;
+            if (event[i].isAncestor(1) == 1){
+              // std::cout << "Origin is z+ proton" << std::endl;
+              zplus_proton_corr_idx.push_back(i);
+            }
+            else if (event[i].isAncestor(2) == 1){
+              // std::cout << "Origin is z- proton" << std::endl;
+              zminus_proton_corr_idx.push_back(i);
+            }
+          }
+        }
       } 
       
       if (event[idxDaugther1].id() == -15)
       {
         antitau_index.push_back(idxDaugther1);
         // std::cout << "Daughter 1 is an antitau" << std::endl;
+        // Grab status code of boson
+        int bos_stat = event[idxVb].status();
+        // std::cout << "Status code for boson is: " << bos_stat << std::endl;
+        for (int i=0; i < event.size(); i++) {
+          if ((event[i].status() == bos_stat) && (event[i].id() != 23)){
+            bos_match_status.push_back(i);
+            // std::cout << "Particle at index: " << i << " has status code: " << event[i].status() << std::endl;
+            if (event[i].isAncestor(1) == 1){
+              // std::cout << "Origin is z+ proton" << std::endl;
+              zplus_proton_corr_idx.push_back(i);
+            }
+            else if (event[i].isAncestor(2) == 1){
+              // std::cout << "Origin is z- proton" << std::endl;
+              zminus_proton_corr_idx.push_back(i);
+            }
+          }
+        }
       } 
       
       if ( event[idxDaugther2].id() == 15)
       {
         tau_index.push_back(idxDaugther2); //save to tau_index only the indices of daughters who are taus, creatig a vector of indices
         // std::cout << "Daughter 2 is a tau" << std::endl;
+        // Grab status code of boson
+        // int bos_stat = event[idxVb].status();
+        // std::cout << "Status code for boson is: " << bos_stat << std::endl;
+        // int ancestor_id = event[idxDaugther2].isAncestor(idxDaugther2);
+        // std::cout << "Ancestor of this tau is: " << ancestor_id << std::endl;
       } 
       
       if (event[idxDaugther2].id() == -15)
       {
         antitau_index.push_back(idxDaugther2);
         // std::cout << "Daughter 2 is an antitau" << std::endl;
+        // Grab status code of boson
+        // int bos_stat = event[idxVb].status();
+        // std::cout << "Status code for boson is: " << bos_stat << std::endl;
       } 
 
       else{
         std::cout << "No decay prods were taus!" << std::endl;
       }
-
-      // if (event[idxDaugther1].idAbs() == 15 || event[idxDaugther2].idAbs() == 15){
-      //   vb_children_index_list = event[idxVb].daughterList();
-      //   for (int i; i < vb_children_index_list.size(); i++){
-      //     int temp = vb_children_index_list[i];
-      //     if (event[temp].idAbs() != 15){
-      //       std::cout << "pdgid of boson child: " << event[temp].idAbs() << std::endl;
-      //     }
-      //   }
-      // }
       
     }
-
+    
   // Find tau and antitau children 1st generation
 
   // std::cout << "size of tau_index: " << tau_index.size() << std::endl;
@@ -2498,6 +2540,45 @@ void ANA_utils::Get_Tau_Info(Pythia8::Event event, std::vector<int> vecboson_ind
         }
     }
 
+    if (zplus_proton_corr_idx.size() !=0){
+      // std::cout << "THERE IS A PLUS CORRECTION" << std::endl;
+      for (int i = 0; i < zplus_proton_corr_idx.size(); i++){
+        // std::cout << "index of q/g for plus: " << zplus_proton_corr_idx[i] << std::endl;
+
+        TruthPart temp_corr_plus;
+        TruthPart* p_temp_corr_plus;
+
+        p_temp_corr_plus = &temp_corr_plus;
+
+        Fill_TruthPart(event, zplus_proton_corr_idx[i], p_temp_corr_plus);
+
+        // Store the 4 vector in the born antitau decay products collection
+        // ..................................................
+
+        p_Corr_Plus->push_back(temp_corr_plus); //has pdgid 
+        // std::cout << "Pushed to p_Corr_Plus" << std::endl;
+      }
+    }
+
+    if (zminus_proton_corr_idx.size() !=0){
+      // std::cout << "THERE IS A MINUS CORRECTION" << std::endl;
+      for (int i = 0; i < zminus_proton_corr_idx.size(); i++){
+        // std::cout << "index of q/g for minus: " << zminus_proton_corr_idx[i] << std::endl;
+
+        TruthPart temp_corr_minus;
+        TruthPart* p_temp_corr_minus;
+
+        p_temp_corr_minus = &temp_corr_minus;
+
+        Fill_TruthPart(event, zminus_proton_corr_idx[i], p_temp_corr_minus);
+
+        // Store the 4 vector in the born antitau decay products collection
+        // ..................................................
+
+        p_Corr_Minus->push_back(temp_corr_minus); //has pdgid 
+        // std::cout << "Pushed to p_Corr_Minus" << std::endl;
+      }
+    }
 }
 
 // ============================================================================================================
